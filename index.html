@@ -318,6 +318,12 @@ nav.side button[aria-current="page"]{background:linear-gradient(145deg,color-mix
 .ai-note{font-size:13px;color:var(--ink2);line-height:1.5;margin:8px 0}
 .ai-status{font-size:13px;font-weight:650;margin:0 0 10px}
 .ai-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.integ-card{padding:20px;border-radius:20px;text-align:left}
+.integ-card h2{margin:0 0 8px;font-size:19px}
+.integ-card p,.integ-card li{line-height:1.55;color:var(--ink2);font-size:14.5px}
+.integ-card ol{margin:8px 0;padding-left:20px}
+.integ-addr{display:block;padding:11px 13px;border-radius:12px;border:1px solid var(--line);
+  background:var(--glass2);font:13px/1.45 ui-monospace,monospace;overflow-wrap:anywhere;margin:10px 0}
 /* conversa com a IA */
 .chat-backdrop{position:fixed;inset:0;z-index:85;display:none;align-items:center;justify-content:center;
   background:rgba(4,8,14,.38);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);padding:16px}
@@ -461,6 +467,39 @@ nav.side button[aria-current="page"]{background:linear-gradient(145deg,color-mix
     <p class="small" style="margin:8px 0 18px">Texto limpo, pronto para consultar em qualquer modelo.</p>
     <div class="grid" id="exportGrid"></div>
   </section>
+
+  <section class="view" id="view-integracao">
+    <h1>Integração</h1>
+    <p class="small" style="margin:8px 0 18px">Dois jeitos de conversar com o acervo usando a sua própria IA.</p>
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr))">
+      <article class="integ-card glass">
+        <h2>Na página, com a sua chave</h2>
+        <p>Conecte a sua chave de API e converse aqui mesmo, com o acervo e o grafo como consulta.</p>
+        <ol>
+          <li>Abra <strong>Ajustes → Sua IA</strong>.</li>
+          <li>Escolha o provedor e cole a sua chave.</li>
+          <li>Clique duas vezes em qualquer lugar para conversar.</li>
+        </ol>
+        <p>A chave fica só neste navegador e vai direto ao provedor escolhido.</p>
+        <button class="btn primary" id="integOpenSettings">Abrir Ajustes</button>
+      </article>
+      <article class="integ-card glass">
+        <h2>No seu assistente, via MCP</h2>
+        <p>Leve a Biblioteca para dentro do assistente que você já usa. Ele passa a buscar itens, ler textos, percorrer vizinhos e achar caminhos no grafo, sempre citando a fonte.</p>
+        <ol>
+          <li>No seu assistente, abra a área de conectores ou servidores MCP.</li>
+          <li>Adicione um servidor remoto (HTTP) com o endereço abaixo.</li>
+          <li>Peça, por exemplo: “busque na Biblioteca o que é abdução e cite a fonte”.</li>
+        </ol>
+        <span class="integ-addr" id="mcpAddr">Endereço do servidor MCP em ativação.</span>
+        <div class="ai-actions">
+          <button class="btn primary" id="mcpCopy" hidden>Copiar endereço</button>
+          <a class="btn" href="acervo.json" download>Baixar o acervo (JSON)</a>
+        </div>
+        <p>Somente leitura, sem chave: o assistente consulta, nada é alterado.</p>
+      </article>
+    </div>
+  </section>
 </div></main>
 <div id="floatOrb" tabindex="0" role="img" aria-label="Avatar. Arraste para mover; clique duas vezes para conversar com a sua IA; as setas do teclado também movem."><canvas id="floatCanvas" aria-hidden="true"></canvas></div>
 
@@ -556,10 +595,11 @@ var ICONS={
  arquivos:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></svg>',
  grafo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="6" cy="6" r="2.6"/><circle cx="18" cy="8" r="2.6"/><circle cx="10" cy="18" r="2.6"/><path d="M8.3 7.2 15.5 7.8M7.2 8.4 9 15.6M16.4 10.2 12 16"/></svg>',
  busca:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.3-4.3"/></svg>',
+ integracao:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 7V3M15 7V3M7 7h10v4a5 5 0 0 1-10 0zM12 16v5"/></svg>',
  exportar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 4v11m0 0 4.5-4.5M12 15 7.5 10.5M5 20h14"/></svg>',
  tema:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/></svg>'
 };
-var VIEWS=[["inicio","Início"],["colecoes","Coleções"],["arquivos","Arquivos"],["grafo","Grafo"],["busca","Busca"],["exportar","Exportar"]];
+var VIEWS=[["inicio","Início"],["colecoes","Coleções"],["arquivos","Arquivos"],["grafo","Grafo"],["busca","Busca"],["exportar","Exportar"],["integracao","Integração"]];
 $("sideNav").innerHTML=VIEWS.map(function(v){
   return '<button data-view="'+v[0]+'" aria-label="'+v[1]+'">'+ICONS[v[0]]+"<span>"+v[1]+"</span></button>";}).join("");
 $("sideNav").querySelectorAll("button").forEach(function(b){
@@ -1959,6 +1999,11 @@ document.addEventListener("keydown",function(ev){
    A chave fica só no navegador dela (localStorage deste aparelho), nunca
    entra na página nem passa por servidor nosso: a conversa sai direto do
    navegador para o provedor escolhido, consultando os itens do acervo. */
+var MCP_URL="";
+(function(){var a=$("mcpAddr"),c=$("mcpCopy");
+ if(MCP_URL){a.textContent=MCP_URL;c.hidden=false;
+  c.addEventListener("click",function(){navigator.clipboard&&navigator.clipboard.writeText(MCP_URL);c.textContent="Copiado";setTimeout(function(){c.textContent="Copiar endereço";},1600);});}
+ var o=$("integOpenSettings");if(o)o.addEventListener("click",function(){var b=$("settingsBtn");if(b)b.click();});})();
 var AI_STORE="biblioteca-ia-v1";
 var AI_PROVIDERS={
   openai:{t:"OpenAI",model:"gpt-4o-mini"},

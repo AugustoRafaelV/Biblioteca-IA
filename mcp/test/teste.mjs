@@ -1,0 +1,28 @@
+import worker from "../src/worker.js";
+const post = async (body) => {
+  const r = await worker.fetch(new Request("http://localhost/mcp",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)}));
+  return {status:r.status, body: r.status===202?null:await r.json()};
+};
+let id=0; const rpc=(method,params={})=>post({jsonrpc:"2.0",id:++id,method,params});
+const assert=(c,m)=>{if(!c)throw new Error("FALHOU: "+m);console.log("ok -",m);};
+let r=await rpc("initialize",{protocolVersion:"2025-06-18",capabilities:{},clientInfo:{name:"teste",version:"1"}});
+assert(r.body.result.serverInfo.name==="biblioteca","initialize");
+r=await post({jsonrpc:"2.0",method:"notifications/initialized"});
+assert(r.status===202,"notifications/initialized -> 202");
+r=await rpc("server/discover");
+assert(r.body.result.supportedVersions.includes("2026-07-28"),"server/discover");
+r=await rpc("tools/list");
+assert(r.body.result.tools.length===5,"tools/list = 5 ferramentas: "+r.body.result.tools.map(t=>t.name).join(", "));
+const call=async(name,args={})=>{const x=await rpc("tools/call",{name,arguments:args});assert(!x.body.result.isError,name);return x.body.result.structuredContent;};
+let v=await call("visao_geral"); assert(v.itens===133&&v.ligacoes===452,"visao_geral 133/452");
+let b=await call("buscar_itens",{consulta:"abdução hipótese",limite:5});
+assert(b.resultados.length>0&&b.resultados[0].fonte.citacao,"buscar_itens: "+b.resultados.map(x=>x.titulo).join(" | "));
+let item=await call("ler_item",{item:b.resultados[0].id});
+assert(item.texto.length>100&&item.fonte.linhas.length===2,"ler_item texto+fonte: "+item.titulo);
+let vz=await call("vizinhos",{item:item.id});
+assert(vz.total===item.ligacoes_diretas.length,"vizinhos total="+vz.total);
+let alvo=b.resultados[b.resultados.length-1];
+let c=await call("caminho_entre",{de:item.id,para:alvo.id});
+assert(c.distancia>=1&&c.caminho.length===c.distancia+1,"caminho_entre distancia="+c.distancia+": "+c.caminho.map(x=>x.titulo).join(" -> "));
+let h=await worker.fetch(new Request("http://localhost/health")); assert((await h.json()).ok,"GET /health");
+console.log("TODOS OS TESTES PASSARAM");
