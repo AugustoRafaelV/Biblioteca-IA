@@ -491,7 +491,7 @@ nav.side button[aria-current="page"]{background:linear-gradient(145deg,color-mix
           <li>Adicione um servidor remoto (HTTP) com o endereço abaixo.</li>
           <li>Peça, por exemplo: “busque na Biblioteca o que é abdução e cite a fonte”.</li>
         </ol>
-        <span class="integ-addr" id="mcpAddr">Endereço do servidor MCP em ativação.</span>
+        <span class="integ-addr" id="mcpAddr">https://biblioteca-mcp.guilherme-rafael-one.workers.dev/mcp</span>
         <div class="ai-actions">
           <button class="btn primary" id="mcpCopy" hidden>Copiar endereço</button>
           <a class="btn" href="acervo.json" download>Baixar o acervo (JSON)</a>
@@ -1999,7 +1999,7 @@ document.addEventListener("keydown",function(ev){
    A chave fica só no navegador dela (localStorage deste aparelho), nunca
    entra na página nem passa por servidor nosso: a conversa sai direto do
    navegador para o provedor escolhido, consultando os itens do acervo. */
-var MCP_URL="";
+var MCP_URL="https://biblioteca-mcp.guilherme-rafael-one.workers.dev/mcp";
 (function(){var a=$("mcpAddr"),c=$("mcpCopy");
  if(MCP_URL){a.textContent=MCP_URL;c.hidden=false;
   c.addEventListener("click",function(){navigator.clipboard&&navigator.clipboard.writeText(MCP_URL);c.textContent="Copiado";setTimeout(function(){c.textContent="Copiar endereço";},1600);});}
